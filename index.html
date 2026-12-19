@@ -106,7 +106,10 @@ header .s{border:0;padding:0 10px;font-size:15px;font-weight:700;min-height:44px
 #pips .now{background:var(--ink)}#pips .hit{background:var(--good)}#pips .net{background:var(--save)}#pips .bust{background:var(--red)}
 #clock{font-size:26px;font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}#clock.low{color:var(--red)}
 #drain{height:6px;margin:8px 0 18px;border-radius:3px;background:var(--near);overflow:hidden}#drain i{display:block;height:100%;background:var(--ink);transform-origin:left}
-#text{font:800 clamp(21px,5vw,27px)/1.22 Figtree,system-ui,sans-serif;min-height:2.44em}
+#text{font:800 clamp(21px,5vw,27px)/1.22 Figtree,system-ui,sans-serif;min-height:2.44em;flex:1}
+.qrow{display:flex;gap:14px;align-items:center}
+#pic{flex:0 0 auto;width:clamp(92px,26vw,176px);aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:3px solid var(--ink);background:#fff}
+#cred{display:block;margin-top:10px;font-size:13px;color:var(--soft)}#cred a{color:inherit}
 .read{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:16px 0 18px}
 #range{font-size:clamp(20px,5.6vw,30px)}#pts{font-size:clamp(26px,7vw,38px);text-align:right;font-variant-numeric:tabular-nums}
 .read small{display:block;font:700 14px/1.4 Figtree,system-ui,sans-serif;color:var(--soft)}
@@ -117,9 +120,9 @@ header .s{border:0;padding:0 10px;font-size:15px;font-weight:700;min-height:44px
 <section id="play" class="in" hidden>
 <div class="top"><div id="pips" role="img"></div><span id="total"></span><span id="clock" class="num" role="timer">20</span></div>
 <div id="drain"><i></i></div>
-<h2 id="text" aria-live="polite"></h2>
+<div class="qrow"><img id="pic" alt="" hidden><h2 id="text" aria-live="polite"></h2></div>
 <div class="read" id="read"><div><small id="risk"></small><div id="range" class="num"></div></div><div><div id="pts" class="num"></div><small id="npts"></small></div></div>
-<div id="res" aria-live="polite" hidden><h2 id="rh"></h2><p id="rp"></p></div>
+<div id="res" aria-live="polite" hidden><h2 id="rh"></h2><p id="rp"></p><small id="cred" hidden></small></div>
 <button class="go" id="act">Lock it in</button>
 <button id="half">Cut half the wire (one per game)</button>
 </section>
@@ -208,7 +211,8 @@ function round(resume){
   if(!resume){g.a=q.min;g.b=q.max;g.lo=snap(q.min+s*.25,q);g.hi=snap(q.min+s*.75,q);g.t=Date.now()}
   phase='play';lastSec=SECS+1;show('play');
   $('who').className='';$('who').style.left='';$('ans').hidden=true;$('res').hidden=true;$('read').hidden=false;$('band').className='';
-  $('text').textContent=q.text;$('act').textContent='Lock it in';$('act').disabled=false;$('half').hidden=false;
+  $('text').textContent=q.text;if(q.img){$('pic').src=q.img;$('pic').hidden=false}else $('pic').hidden=true;
+  {const nx=setFor(g.day)[g.r.length+1];if(nx&&nx.img)new Image().src=nx.img}$('act').textContent='Lock it in';$('act').disabled=false;$('half').hidden=false;
   scale(q);draw();keep();cancelAnimationFrame(raf);tick()}
 function scale(q){$('mn').textContent=short(q.min,q);$('mx').textContent=short(q.max,q);$('hint').textContent=q.hintLabel;const p=pct(q.hint,q);$('tick').style.left=p+'%';place($('hint'),p)}
 function draw(){
@@ -239,6 +243,7 @@ function lock(late){
     const miss=q.answer<lo?lo-q.answer:q.answer-hi,by=q.unit==='year'?miss+(miss===1?' year':' years'):f(miss,q);
     $('rh').textContent=j.o==='hit'?(j.w<=.02?'Dead on! ':'Made it! ')+'+'+j.p:j.o==='net'?'The net got you. +'+j.p:'Down you go. 0';
     $('rp').textContent=(late?'Time ran out, so your guess locked. ':'')+(j.o==='hit'?'':'You missed by '+by+'. ')+q.fact;
+    $('cred').hidden=!q.img;if(q.img){const a=document.createElement('a');a.href=q.link;a.target='_blank';a.rel='noopener';a.textContent=q.credit;$('cred').replaceChildren('Photo: ',a,', via Wikimedia Commons')}
     $('res').hidden=false;$('read').hidden=true;$('act').disabled=false;$('act').textContent=g.r.length<5?'Next question':'See my score';
     $('total').textContent=(g.day?'':'Practice, ')+sum().toLocaleString('en-US')+' pts';pips();$('act').focus({preventScroll:true});
   },calm?150:1300)}

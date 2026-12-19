@@ -25,5 +25,11 @@
 <h2>Contact</h2>
 <p>Found a wrong answer, a bug or have an idea for a question? Open an issue on <a href="https://github.com/SigmaCarrytheFlame67/greedy/issues">Greedy's GitHub page</a>.</p>
 
+<h2>Photo credits</h2>
+<p>The photos come from <a href="https://commons.wikimedia.org">Wikimedia Commons</a> and are used under their free licenses. Each photo's credit also appears in the game after you answer its question.</p>
+<ul id="credits"></ul>
+<script src="questions.js"></script>
+<script>{const seen=new Set,ul=document.getElementById('credits');for(const x of [...PRACTICE,...DAYS.flat()]){if(!x.img||seen.has(x.img))continue;seen.add(x.img);const li=document.createElement('li'),a=document.createElement('a');a.href=x.link;a.textContent=decodeURIComponent(x.link.split('File:')[1]||'Source').replace(/_/g,' ');li.append(a,' by '+x.credit);ul.append(li)}}</script>
+
 <p class="foot"><a href="./">Play today's five</a> · <a href="how-to-play.html">How to play</a> · <a href="privacy.html">Privacy</a></p>
 </main></body></html>

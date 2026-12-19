@@ -5,104 +5,107 @@
    q(category, question, low end, high end, step, unit, answer, hint value, hint label, fun fact)
    - The answer must be reachable: (answer - low end) must divide evenly by step.
    - Don't put the answer in the middle of the scale every time.
-   - unit: "year", "$", "$M", or any word to show after the number ("ft", "days"...). */
+   - unit: "year", "$", "$M", or any word to show after the number ("ft", "days"...).
+   - Optional last part: pic(image file, photo credit, link to the photo's source page).
+     Images go in the img folder. Pick one that fits the question but never shows or hints the answer. */
 const LAUNCH_DATE = "2026-12-18";   // change this to the day you go live (YYYY-MM-DD)
 
-const q = (cat, text, min, max, step, unit, answer, hint, hintLabel, fact) =>
-  ({ cat, text, min, max, step, unit, answer, hint, hintLabel, fact });
+const q = (cat, text, min, max, step, unit, answer, hint, hintLabel, fact, pic) =>
+  ({ cat, text, min, max, step, unit, answer, hint, hintLabel, fact, ...pic });
+const pic = (img, credit, link) => ({ img, credit, link });
 
 const PRACTICE = [
-  q("Year","What year did Disneyland open in California?",1900,2000,1,"year",1955,1931,"Empire State Building opens, 1931","It opened on July 17, 1955, in Anaheim."),
-  q("Games","How many dots are there in total on a pair of dice?",5,150,1,"dots",42,12,"Double-six domino, 12","Each die adds up to 21."),
-  q("Places","How tall is Mount Kilimanjaro, in meters?",1000,10000,5,"m",5895,4806,"Mont Blanc, about 4,806 m","It's the highest mountain in Africa."),
-  q("Language","How many letters are in the Hawaiian alphabet, counting the ʻokina?",5,60,1,"letters",13,26,"English, 26","Five vowels, seven consonants and the ʻokina."),
-  q("Objects","How many pounds does the Liberty Bell weigh?",200,8000,10,"lb",2080,1000,"Concert grand piano, about 1,000 lb","It's mostly copper, with about a quarter tin.")
+  q("Year","What year did Disneyland open in California?",1900,2000,1,"year",1955,1931,"Empire State Building opens, 1931","It opened on July 17, 1955, in Anaheim.", pic("img/p1.jpg","CrispyCream27, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sleeping_Beauty_Castle_2019.jpg")),
+  q("Games","How many dots are there in total on a pair of dice?",5,150,1,"dots",42,12,"Double-six domino, 12","Each die adds up to 21.", pic("img/p2.jpg","Schlurcher, CC BY 4.0","https://commons.wikimedia.org/wiki/File:Spielw%C3%BCrfel.jpg")),
+  q("Places","How tall is Mount Kilimanjaro, in meters?",1000,10000,5,"m",5895,4806,"Mont Blanc, about 4,806 m","It's the highest mountain in Africa.", pic("img/p3.jpg","Yosemite, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Kibo_summit_of_Mt_Kilimanjaro_001_(cropped).JPG")),
+  q("Language","How many letters are in the Hawaiian alphabet, counting the ʻokina?",5,60,1,"letters",13,26,"English, 26","Five vowels, seven consonants and the ʻokina.", pic("img/p4.jpg","Jokazoo, CC0","https://commons.wikimedia.org/wiki/File:View_of_Waikiki_from_Diamond_Head.jpg")),
+  q("Objects","How many pounds does the Liberty Bell weigh?",200,8000,10,"lb",2080,1000,"Concert grand piano, about 1,000 lb","It's mostly copper, with about a quarter tin.", pic("img/p5.jpg","Vintage Fan 5678, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:The_Original_Liberty_Bell_in_Philadelphia_(August_2015).jpg"))
 ];
 
 const DAYS = [
  [ // 1
-  q("Year","What year was the first YouTube video uploaded?",1995,2020,1,"year",2005,2001,"First iPod, 2001","\"Me at the zoo\" went up on April 23, 2005. It's 19 seconds long."),
+  q("Year","What year was the first YouTube video uploaded?",1995,2020,1,"year",2005,2001,"First iPod, 2001","\"Me at the zoo\" went up on April 23, 2005. It's 19 seconds long.", pic("img/d1-1.jpg","Bernard Gagnon, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:African_bush_elephant_in_San_Diego_Zoo.jpg")),
   q("Movies","How many minutes long is Avengers: Endgame?",60,240,1,"min",181,81,"Toy Story, 81 min","Three hours and one minute."),
-  q("Sports","How long is an NBA court, in feet?",50,200,1,"ft",94,60,"Bowling lane, 60 ft","It's 94 feet long and 50 feet wide."),
-  q("Price tag","What did the cheapest iPhone cost when the first one launched in 2007?",100,1500,1,"$",499,299,"Original Xbox, $299","That was the 4GB model. Apple dropped it within months."),
-  q("Body","How many bones are in an adult human body?",0,500,1,"bones",206,32,"Adult teeth, 32","Babies start with more. Many fuse as you grow.")
+  q("Sports","How long is an NBA court, in feet?",50,200,1,"ft",94,60,"Bowling lane, 60 ft","It's 94 feet long and 50 feet wide.", pic("img/d1-3.jpg","Mica1219051873, CC0","https://commons.wikimedia.org/wiki/File:Basketball_on_Hardwood_Court.jpg")),
+  q("Price tag","What did the cheapest iPhone cost when the first one launched in 2007?",100,1500,1,"$",499,299,"Original Xbox, $299","That was the 4GB model. Apple dropped it within months.", pic("img/d1-4.jpg","Carl Berkeley from Riverside California, CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:IPhone_First_Generation_(cropped).jpg")),
+  q("Body","How many bones are in an adult human body?",0,500,1,"bones",206,32,"Adult teeth, 32","Babies start with more. Many fuse as you grow.", pic("img/d1-5.jpg","Sklmsta, CC0","https://commons.wikimedia.org/wiki/File:Human-Skeleton.jpg"))
  ],[ // 2
-  q("Year","What year could the public first play Minecraft?",1998,2022,1,"year",2009,2006,"Roblox launches, 2006","Markus Persson posted an early build in May 2009."),
-  q("Places","How many steps do you climb from the ground to the Statue of Liberty's crown?",50,1000,1,"steps",377,215,"Pedestal only, 215","The last 162 are a tight spiral staircase."),
-  q("Places","How tall is the Eiffel Tower, in meters?",100,900,1,"m",330,147,"Great Pyramid when built, 147 m","A new antenna in 2022 took it to 330 m."),
-  q("Music","How many keys are on a standard piano?",20,200,1,"keys",88,47,"Concert harp strings, 47","52 are white and 36 are black."),
-  q("Price tag","What did the original Game Boy cost in the US in 1989, to the nearest dollar?",20,400,1,"$",90,200,"Nintendo 64, $200","It was $89.99, with Tetris in the box.")
+  q("Year","What year could the public first play Minecraft?",1998,2022,1,"year",2009,2006,"Roblox launches, 2006","Markus Persson posted an early build in May 2009.", pic("img/d2-1.jpg","Xbox México, CC BY 3.0","https://commons.wikimedia.org/wiki/File:Minecraft_Beta_1.8.1_Gameplay_Screenshot.png")),
+  q("Places","How many steps do you climb from the ground to the Statue of Liberty's crown?",50,1000,1,"steps",377,215,"Pedestal only, 215","The last 162 are a tight spiral staircase.", pic("img/d2-2.jpg","William Warby, CC BY 2.0","https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_NY.jpg")),
+  q("Places","How tall is the Eiffel Tower, in meters?",100,900,1,"m",330,147,"Great Pyramid when built, 147 m","A new antenna in 2022 took it to 330 m.", pic("img/d2-3.jpg","Benh LIEU SONG, Public domain","https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg")),
+  q("Music","How many keys are on a standard piano?",20,200,1,"keys",88,47,"Concert harp strings, 47","52 are white and 36 are black.", pic("img/d2-4.jpg","Steinway & Sons, 10 Rondenbarg, Hamburg…, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Steinway_%26_Sons_concert_grand_piano,_model_D-274,_manufactured_at_Steinway%27s_factory_in_Hamburg,_Germany.png")),
+  q("Price tag","What did the original Game Boy cost in the US in 1989, to the nearest dollar?",20,400,1,"$",90,200,"Nintendo 64, $200","It was $89.99, with Tetris in the box.", pic("img/d2-5.jpg","Raimond Spekking, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Nintendo_Game_Boy_DMG-01-0245.jpg"))
  ],[ // 3
-  q("Year","What year did the Berlin Wall fall?",1950,2010,1,"year",1989,1969,"First Moon landing, 1969","The border opened on November 9, 1989."),
-  q("Places","How many stories does the Empire State Building have?",0,200,1,"stories",102,8,"Leaning Tower of Pisa, 8","It was finished in 1931 and stayed the world's tallest for about 40 years."),
-  q("Sports","How long is a tennis court, in feet?",30,200,1,"ft",78,59,"Volleyball court, 59 ft","Singles and doubles courts are the same length."),
-  q("Games","How many Pokémon were in the original Red and Blue games?",0,500,1,"Pokémon",151,32,"Chess pieces, 32","Number 151 is Mew, which was hidden in the code."),
-  q("Space","How many Earth days does Mars take to go around the Sun?",100,1500,1,"days",687,365,"Earth, 365 days","A year on Mars is nearly two of ours.")
+  q("Year","What year did the Berlin Wall fall?",1950,2010,1,"year",1989,1969,"First Moon landing, 1969","The border opened on November 9, 1989.", pic("img/d3-1.jpg","Pudelek (Marcin Szala), CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Berlin_Wall_near_East_Side_Gallery.JPG")),
+  q("Places","How many stories does the Empire State Building have?",0,200,1,"stories",102,8,"Leaning Tower of Pisa, 8","It was finished in 1931 and stayed the world's tallest for about 40 years.", pic("img/d3-2.jpg","Dllu, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg")),
+  q("Sports","How long is a tennis court, in feet?",30,200,1,"ft",78,59,"Volleyball court, 59 ft","Singles and doubles courts are the same length.", pic("img/d3-3.jpg","Hansueli Krapf, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Aerial_View_of_Tennis_Courts_in_B%C3%BCsingen_15.07.2008_16-56-14.JPG")),
+  q("Games","How many Pokémon were in the original Red and Blue games?",0,500,1,"Pokémon",151,32,"Chess pieces, 32","Number 151 is Mew, which was hidden in the code.", pic("img/d3-4.jpg","Game Freak, Nintendo, The Pokémon Company, Public domain","https://commons.wikimedia.org/wiki/File:Pok%C3%A9mon_RB_logo_2.png")),
+  q("Space","How many Earth days does Mars take to go around the Sun?",100,1500,1,"days",687,365,"Earth, 365 days","A year on Mars is nearly two of ours.", pic("img/d3-5.jpg","NASA and The Hubble Heritage Team (STScI/AURA), Public domain","https://commons.wikimedia.org/wiki/File:Mars_Hubble.jpg"))
  ],[ // 4
-  q("Year","What year did the Titanic sink?",1850,1950,1,"year",1912,1889,"Eiffel Tower opens, 1889","It went down on April 15, 1912, on its first voyage."),
-  q("Places","How tall is Mount Everest, in feet?",10000,50000,1,"ft",29032,14410,"Mount Rainier, 14,410 ft","China and Nepal agreed on this height in 2020."),
-  q("Price tag","What did the first PlayStation cost when it launched in the US?",50,1000,1,"$",299,90,"Original Game Boy, $90","At E3 1995 a Sony executive walked on stage, said \"299\" and left."),
-  q("Games","How many tiles are in an English Scrabble set?",20,300,1,"tiles",100,28,"Domino set, 28","98 letters and two blanks."),
-  q("Science","How many elements are on the periodic table?",50,300,1,"elements",118,79,"Gold is number 79","Number 118, oganesson, got its name in 2016.")
+  q("Year","What year did the Titanic sink?",1850,1950,1,"year",1912,1889,"Eiffel Tower opens, 1889","It went down on April 15, 1912, on its first voyage.", pic("img/d4-1.jpg","Francis Godolphin Osbourne Stuart, Public domain","https://commons.wikimedia.org/wiki/File:RMS_Titanic_3_(cropped_to_ship).jpg")),
+  q("Places","How tall is Mount Everest, in feet?",10000,50000,1,"ft",29032,14410,"Mount Rainier, 14,410 ft","China and Nepal agreed on this height in 2020.", pic("img/d4-2.jpg","Luca Galuzzi (Lucag), CC BY-SA 2.5","https://commons.wikimedia.org/wiki/File:Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg")),
+  q("Price tag","What did the first PlayStation cost when it launched in the US?",50,1000,1,"$",299,90,"Original Game Boy, $90","At E3 1995 a Sony executive walked on stage, said \"299\" and left.", pic("img/d4-3.jpg","Evan-Amos, Public domain","https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg")),
+  q("Games","How many tiles are in an English Scrabble set?",20,300,1,"tiles",100,28,"Domino set, 28","98 letters and two blanks.", pic("img/d4-4.jpg","Zintosch7, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:A_scrabble_game_in_german_language.jpg")),
+  q("Science","How many elements are on the periodic table?",50,300,1,"elements",118,79,"Gold is number 79","Number 118, oganesson, got its name in 2016.", pic("img/d4-5.jpg","James St. John, CC BY 2.0","https://commons.wikimedia.org/wiki/File:Gold_nugget_(Australia)_4_(16848647509).jpg"))
  ],[ // 5
-  q("Year","What year was Google founded?",1980,2015,1,"year",1998,1994,"Amazon founded, 1994","Larry Page and Sergey Brin had been working on it at Stanford since 1996."),
-  q("Places","How long is the Golden Gate Bridge's main span, in feet?",1000,10000,10,"ft",4200,1600,"Brooklyn Bridge, about 1,600 ft","It was the world's longest span until 1964."),
-  q("Sports","How many double stitches are on an official MLB baseball?",30,400,1,"stitches",108,54,"Outs in nine innings, 54","Every ball is sewn by hand."),
-  q("Movies","How many minutes long is The Godfather?",60,240,1,"min",175,88,"The Lion King (1994), 88 min","Just under three hours."),
-  q("Space","How far away is the Moon on average, in thousands of miles?",50,1000,1,"thousand mi",239,100,"Four laps of the equator, 100","All the other planets would just about fit in the gap.")
+  q("Year","What year was Google founded?",1980,2015,1,"year",1998,1994,"Amazon founded, 1994","Larry Page and Sergey Brin had been working on it at Stanford since 1996.", pic("img/d5-1.jpg","Dietmar Rabich, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mountain_View_(CA,_USA),_Charleston_Road,_Google-Erholungsfl%C3%A4che_--_2022_--_2909.jpg")),
+  q("Places","How long is the Golden Gate Bridge's main span, in feet?",1000,10000,10,"ft",4200,1600,"Brooklyn Bridge, about 1,600 ft","It was the world's longest span until 1964.", pic("img/d5-2.jpg","Frank Schulenburg, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Marshall%E2%80%99s_Beach,_March_2018.jpg")),
+  q("Sports","How many double stitches are on an official MLB baseball?",30,400,1,"stitches",108,54,"Outs in nine innings, 54","Every ball is sewn by hand.", pic("img/d5-3.jpg","Kevin Doncaster, CC BY 3.0","https://commons.wikimedia.org/wiki/File:Stitch_(258013285).jpeg")),
+  q("Movies","How many minutes long is The Godfather?",60,240,1,"min",175,88,"The Lion King (1994), 88 min","Just under three hours.", pic("img/d5-4.jpg","None visible/Paramount Pictures, Public domain","https://commons.wikimedia.org/wiki/File:Marlon_Brando_publicity_for_One-Eyed_Jacks.png")),
+  q("Space","How far away is the Moon on average, in thousands of miles?",50,1000,1,"thousand mi",239,100,"Four laps of the equator, 100","All the other planets would just about fit in the gap.", pic("img/d5-5.jpg","Luc Viatour, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg"))
  ],[ // 6
-  q("Year","What year was the first Super Bowl played?",1930,2000,1,"year",1967,1945,"World War II ends, 1945","The Packers beat the Chiefs 35 to 10."),
-  q("Sports","What's the heaviest bowling ball allowed, in pounds?",4,40,1,"lb",16,9,"Gallon of milk, about 9 lb","There is no minimum weight."),
-  q("Places","How tall is the Burj Khalifa, in meters?",200,1500,1,"m",828,330,"Eiffel Tower, 330 m","It has been the world's tallest building since 2010."),
-  q("TV","How many episodes of Breaking Bad are there?",10,200,1,"episodes",62,73,"Game of Thrones, 73","Five seasons, from 2008 to 2013."),
-  q("Body","How many chromosomes are in a typical human cell?",2,150,1,"chromosomes",46,8,"Fruit fly, 8","They come in 23 pairs.")
+  q("Year","What year was the first Super Bowl played?",1930,2000,1,"year",1967,1945,"World War II ends, 1945","The Packers beat the Chiefs 35 to 10.", pic("img/d6-1.jpg","Maryland GovPics, Public domain","https://commons.wikimedia.org/wiki/File:Commanders%27_three_Vince_Lombardi_Trophy,_2023.jpg")),
+  q("Sports","What's the heaviest bowling ball allowed, in pounds?",4,40,1,"lb",16,9,"Gallon of milk, about 9 lb","There is no minimum weight.", pic("img/d6-2.jpg","RCraig09, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:20200109_Simulated_track_flare_lines_on_bowling_ball.jpg")),
+  q("Places","How tall is the Burj Khalifa, in meters?",200,1500,1,"m",828,330,"Eiffel Tower, 330 m","It has been the world's tallest building since 2010.", pic("img/d6-3.jpg","Laika ac, CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(16260269606).jpg")),
+  q("TV","How many episodes of Breaking Bad are there?",10,200,1,"episodes",62,73,"Game of Thrones, 73","Five seasons, from 2008 to 2013.", pic("img/d6-4.jpg","Kenyirotsuru, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Breaking_Bad_1986_Fleetwood_Bounder,_Diecast_Convention,_Mexico_2017.jpg")),
+  q("Body","How many chromosomes are in a typical human cell?",2,150,1,"chromosomes",46,8,"Fruit fly, 8","They come in 23 pairs.", pic("img/d6-5.jpg","National Human Genome Research Institute, Public domain","https://commons.wikimedia.org/wiki/File:DNA_Double_Helix_by_NHGRI.jpg"))
  ],[ // 7
-  q("Year","What year was the modern LEGO brick patented?",1900,2000,1,"year",1958,1935,"Parker Brothers sells Monopoly, 1935","Bricks from 1958 still click into new ones."),
-  q("Places","How deep is Lake Baikal, the world's deepest lake, in meters?",200,4000,1,"m",1642,230,"Loch Ness, 230 m","It holds about a fifth of the world's unfrozen fresh water."),
-  q("Sports","What's the most points one team has scored in an NBA game?",80,300,1,"points",186,100,"Wilt Chamberlain alone, 100","Detroit beat Denver 186 to 184 in 1983, after three overtimes."),
-  q("World","How many member states does the United Nations have?",20,400,1,"states",193,55,"African Union, 55","South Sudan was the latest to join, in 2011."),
-  q("Price tag","What did the US pay for the Louisiana Purchase, in millions of dollars?",1,100,1,"$M",15,7,"Alaska in 1867, about $7M","It roughly doubled the size of the country.")
+  q("Year","What year was the modern LEGO brick patented?",1900,2000,1,"year",1958,1935,"Parker Brothers sells Monopoly, 1935","Bricks from 1958 still click into new ones.", pic("img/d7-1.jpg","Benjamin D. Esham (bdesham), CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Lego_bricks_(banner).jpg")),
+  q("Places","How deep is Lake Baikal, the world's deepest lake, in meters?",200,4000,1,"m",1642,230,"Loch Ness, 230 m","It holds about a fifth of the world's unfrozen fresh water.", pic("img/d7-2.jpg","Sergey Pesterev, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Baikal_ice_on_sunset.jpg")),
+  q("Sports","What's the most points one team has scored in an NBA game?",80,300,1,"points",186,100,"Wilt Chamberlain alone, 100","Detroit beat Denver 186 to 184 in 1983, after three overtimes.", pic("img/d7-3.jpg","Me13farhan, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Basketball_dunk_in_India.jpg")),
+  q("World","How many member states does the United Nations have?",20,400,1,"states",193,55,"African Union, 55","South Sudan was the latest to join, in 2011.", pic("img/d7-4.jpg","Mojnsen, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_2024.jpg")),
+  q("Price tag","What did the US pay for the Louisiana Purchase, in millions of dollars?",1,100,1,"$M",15,7,"Alaska in 1867, about $7M","It roughly doubled the size of the country.", pic("img/d7-5.jpg","BioKnowlogy, Public domain","https://commons.wikimedia.org/wiki/File:Geography_028_-_Map_of_the_Louisiana_Purchase_-_1803.jpg"))
  ],[ // 8
-  q("Year","What year did Wikipedia launch?",1985,2020,1,"year",2001,1997,"Netflix founded, 1997","It went live on January 15, 2001."),
-  q("Places","How tall is Angel Falls, in meters?",0,2000,1,"m",979,51,"Niagara Falls, 51 m","It's in Venezuela, and it's the world's tallest waterfall."),
-  q("Sports","How wide is a full-size soccer goal, in feet?",5,60,1,"ft",24,10,"Height of a basketball hoop, 10 ft","It's 8 yards wide and 8 feet tall."),
-  q("Games","How many small dots are in the original Pac-Man maze?",20,800,1,"dots",240,64,"Squares on a chessboard, 64","There are also four large power pellets."),
-  q("Space","How many Earth days does Venus take to go around the Sun?",50,700,1,"days",225,365,"Earth, 365 days","It spins so slowly that one turn takes longer than its year.")
+  q("Year","What year did Wikipedia launch?",1985,2020,1,"year",2001,1997,"Netflix founded, 1997","It went live on January 15, 2001.", pic("img/d8-1.jpg","Version 1 by Nohat (concept by…, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Wikipedia_logo_puzzle_globe_with_Santali_%E1%B1%A3_letter_01.png")),
+  q("Places","How tall is Angel Falls, in meters?",0,2000,1,"m",979,51,"Niagara Falls, 51 m","It's in Venezuela, and it's the world's tallest waterfall.", pic("img/d8-2.jpg","Berrucomons, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Salto_Angel_Dry_Season.jpg")),
+  q("Sports","How wide is a full-size soccer goal, in feet?",5,60,1,"ft",24,10,"Height of a basketball hoop, 10 ft","It's 8 yards wide and 8 feet tall.", pic("img/d8-3.jpg","Honza Záruba, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Goal_at_Letna_Stadium_in_Zlin.jpg")),
+  q("Games","How many small dots are in the original Pac-Man maze?",20,800,1,"dots",240,64,"Squares on a chessboard, 64","There are also four large power pellets.", pic("img/d8-4.jpg","El Alternativo, CC0","https://commons.wikimedia.org/wiki/File:PacManArcadeSanJuan.jpg")),
+  q("Space","How many Earth days does Venus take to go around the Sun?",50,700,1,"days",225,365,"Earth, 365 days","It spins so slowly that one turn takes longer than its year.", pic("img/d8-5.jpg","NASA/JPL, Public domain","https://commons.wikimedia.org/wiki/File:Venus_globe.jpg"))
  ],[ // 9
-  q("Year","What year was sliced bread first sold?",1850,1980,1,"year",1928,1886,"Coca-Cola invented, 1886","A bakery in Chillicothe, Missouri, got there first."),
-  q("Price tag","What did the first Apple Macintosh cost in 1984?",500,10000,5,"$",2495,1298,"Apple II in 1977, $1,298","It came with 128K of memory."),
-  q("Animals","How many months is an African elephant pregnant?",3,48,1,"months",22,9,"Humans, 9 months","It's the longest pregnancy of any mammal."),
-  q("Internet","How many characters could a tweet have when Twitter launched?",20,500,1,"characters",140,34,"Supercalifragilisticexpialidocious, 34","It had to fit in one text message with room for a username."),
-  q("Places","How tall is the Washington Monument, in feet?",100,2000,1,"ft",555,305,"Statue of Liberty with pedestal, 305 ft","It was the world's tallest structure until the Eiffel Tower.")
+  q("Year","What year was sliced bread first sold?",1850,1980,1,"year",1928,1886,"Coca-Cola invented, 1886","A bakery in Chillicothe, Missouri, got there first.", pic("img/d9-1.jpg","FranHogan, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Fresh_made_bread_05.jpg")),
+  q("Price tag","What did the first Apple Macintosh cost in 1984?",500,10000,5,"$",2495,1298,"Apple II in 1977, $1,298","It came with 128K of memory.", pic("img/d9-2.jpg","w:User:Grm wnr, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Macintosh_128k_transparency.png")),
+  q("Animals","How many months is an African elephant pregnant?",3,48,1,"months",22,9,"Humans, 9 months","It's the longest pregnancy of any mammal.", pic("img/d9-3.jpg","This Photo was taken by Timothy A. Gonsalves.…, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mother_Calf_African_Bush_Elephant_Kafue_Jul23_A7C_05569.jpg")),
+  q("Internet","How many characters could a tweet have when Twitter launched?",20,500,1,"characters",140,34,"Supercalifragilisticexpialidocious, 34","It had to fit in one text message with room for a username.", pic("img/d9-4.jpg","Ahmed Said00, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Twitter-bird-transparent-background-20.png")),
+  q("Places","How tall is the Washington Monument, in feet?",100,2000,1,"ft",555,305,"Statue of Liberty with pedestal, 305 ft","It was the world's tallest structure until the Eiffel Tower.", pic("img/d9-5.jpg","Carlos Delgado, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Washington_Monument_-_01.jpg"))
  ],[ // 10
-  q("Year","What year did Alexander Graham Bell patent the telephone?",1800,1950,1,"year",1876,1865,"US Civil War ends, 1865","The patent was granted on March 7, 1876."),
-  q("Movies","How many minutes long is Toy Story?",40,200,1,"min",81,181,"Avengers: Endgame, 181 min","It was the first full-length computer-animated feature."),
-  q("Sports","How long is the bike leg of an Ironman triathlon, in miles?",10,300,1,"mi",112,26,"Marathon, 26 mi","It comes after a 2.4-mile swim and before a full marathon."),
-  q("Places","How many rooms are in the White House?",20,500,1,"rooms",132,35,"White House bathrooms, 35","It also has 28 fireplaces and 8 staircases."),
-  q("Science","At what temperature does gold melt, in °C?",200,4000,1,"°C",1064,327,"Lead, 327 °C","That's 1,948 °F.")
+  q("Year","What year did Alexander Graham Bell patent the telephone?",1800,1950,1,"year",1876,1865,"US Civil War ends, 1865","The patent was granted on March 7, 1876.", pic("img/d10-1.jpg","Unknown authorUnknown author, CC0","https://commons.wikimedia.org/wiki/File:Alexander_Graham_Bell_1895_NPG_77_363.jpg")),
+  q("Movies","How many minutes long is Toy Story?",40,200,1,"min",81,181,"Avengers: Endgame, 181 min","It was the first full-length computer-animated feature.", pic("img/d10-2.jpg","Jedi94, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Toy_Story_Land_sign_WDW.jpg")),
+  q("Sports","How long is the bike leg of an Ironman triathlon, in miles?",10,300,1,"mi",112,26,"Marathon, 26 mi","It comes after a 2.4-mile swim and before a full marathon.", pic("img/d10-3.jpg","Grayskullduggery from Auckland, New Zealand, CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Crowds_near_turn_around_of_bike_course_at_Ironman_Austria_2006.jpg")),
+  q("Places","How many rooms are in the White House?",20,500,1,"rooms",132,35,"White House bathrooms, 35","It also has 28 fireplaces and 8 staircases.", pic("img/d10-4.jpg","Nishkid64, Public domain","https://commons.wikimedia.org/wiki/File:North_Fa%C3%A7ade_White_House.JPG")),
+  q("Science","At what temperature does gold melt, in °C?",200,4000,1,"°C",1064,327,"Lead, 327 °C","That's 1,948 °F.", pic("img/d10-5.jpg","Ibex73, CC BY 4.0","https://commons.wikimedia.org/wiki/File:Gold_bar_of_Banque_de_France.jpg"))
  ],[ // 11
-  q("Year","What year did Concorde make its last flight?",1975,2020,1,"year",2003,1994,"Channel Tunnel opens, 1994","It could cross the Atlantic in about three and a half hours."),
-  q("Sports","How long is an American football field with both end zones, in feet?",50,800,1,"ft",360,94,"NBA court, 94 ft","100 yards of field plus two 10-yard end zones."),
-  q("Places","How many windows are in the Statue of Liberty's crown?",3,100,1,"windows",25,7,"Spikes on the crown, 7","They look out over New York Harbor."),
-  q("Price tag","What did the Nintendo Wii cost at its US launch, to the nearest dollar?",50,1000,1,"$",250,400,"PlayStation 4, $400","It was $249.99, with Wii Sports included."),
-  q("Science","How fast does sound travel at sea level on a mild day, in mph?",100,2000,1,"mph",767,575,"Cruising airliner, about 575 mph","It slows down in colder air.")
+  q("Year","What year did Concorde make its last flight?",1975,2020,1,"year",2003,1994,"Channel Tunnel opens, 1994","It could cross the Atlantic in about three and a half hours.", pic("img/d11-1.jpg","Eduard Marmet, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:British_Airways_Concorde_G-BOAC_02.jpg")),
+  q("Sports","How long is an American football field with both end zones, in feet?",50,800,1,"ft",360,94,"NBA court, 94 ft","100 yards of field plus two 10-yard end zones.", pic("img/d11-2.jpg","Duane Lempke, CC0","https://commons.wikimedia.org/wiki/File:Clark_Construction_-_FEDEX_Field_(Jack_Kent_Cooke_Stadium)_Looking_NW.jpg")),
+  q("Places","How many windows are in the Statue of Liberty's crown?",3,100,1,"windows",25,7,"Spikes on the crown, 7","They look out over New York Harbor.", pic("img/d11-3.jpg","Carol M. Highsmith, CC0","https://commons.wikimedia.org/wiki/File:HIghsmith_2017_LOC_Statue_of_Liberty_NY_Harbor.jpg")),
+  q("Price tag","What did the Nintendo Wii cost at its US launch, to the nearest dollar?",50,1000,1,"$",250,400,"PlayStation 4, $400","It was $249.99, with Wii Sports included.", pic("img/d11-4.jpg","Evan-Amos, Public domain","https://commons.wikimedia.org/wiki/File:Wii-console.jpg")),
+  q("Science","How fast does sound travel at sea level on a mild day, in mph?",100,2000,1,"mph",767,575,"Cruising airliner, about 575 mph","It slows down in colder air.", pic("img/d11-5.jpg","Staff Sgt. William Hopper, Public domain","https://commons.wikimedia.org/wiki/File:2016_Fort_Wayne_Air_Show_takes_flight_160911-Z-GK926-0716.jpg"))
  ],[ // 12
-  q("Year","What year did Instagram launch?",2000,2024,1,"year",2010,2004,"Facebook launches, 2004","Facebook bought it for $1 billion less than two years later."),
-  q("History","How long was the Titanic, to the nearest foot?",200,2000,1,"ft",883,360,"Football field with end zones, 360 ft","882 feet and 9 inches."),
-  q("Games","Any scrambled Rubik's Cube can be solved in how many moves or fewer?",5,100,1,"moves",20,54,"Stickers on the cube, 54","Computers proved it in 2010. It's called God's number."),
-  q("Food","How many hot dogs did Joey Chestnut eat to win the 2021 Nathan's contest?",5,150,1,"hot dogs",76,50,"The winner in 2001, 50","That's in ten minutes, buns included."),
-  q("Animals","How many bones are in a giraffe's neck?",1,50,1,"bones",7,33,"Whole human spine at birth, 33","The same number as you. Each one is just huge.")
+  q("Year","What year did Instagram launch?",2000,2024,1,"year",2010,2004,"Facebook launches, 2004","Facebook bought it for $1 billion less than two years later.", pic("img/d12-1.jpg","Yuri Samoilov, CC BY 2.0","https://commons.wikimedia.org/wiki/File:Instagram_app_icon_on_smartphone_screen_(perspective_render)_(49897226292).jpg")),
+  q("History","How long was the Titanic, to the nearest foot?",200,2000,1,"ft",883,360,"Football field with end zones, 360 ft","882 feet and 9 inches.", pic("img/d12-2.jpg","Courtesy of NOAA/Institute for…, Public domain","https://commons.wikimedia.org/wiki/File:Titanic_wreck_bow.jpg")),
+  q("Games","Any scrambled Rubik's Cube can be solved in how many moves or fewer?",5,100,1,"moves",20,54,"Stickers on the cube, 54","Computers proved it in 2010. It's called God's number.", pic("img/d12-3.jpg","Lars Karlsson (Keqs), CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Rubiks_cube_by_keqs.jpg")),
+  q("Food","How many hot dogs did Joey Chestnut eat to win the 2021 Nathan's contest?",5,150,1,"hot dogs",76,50,"The winner in 2001, 50","That's in ten minutes, buns included.", pic("img/d12-4.jpg","Kidfly182, CC BY 4.0","https://commons.wikimedia.org/wiki/File:Nathan%27s_Famous_Coney_Island_005.jpg")),
+  q("Animals","How many bones are in a giraffe's neck?",1,50,1,"bones",7,33,"Whole human spine at birth, 33","The same number as you. Each one is just huge.", pic("img/d12-5.jpg","Luca Galuzzi (Lucag), CC BY-SA 2.5","https://commons.wikimedia.org/wiki/File:Giraffe_Ithala_KZN_South_Africa_Luca_Galuzzi_2004.JPG"))
  ],[ // 13
-  q("Year","What year was the first Harry Potter book published?",1980,2015,1,"year",1997,1993,"Jurassic Park in theaters, 1993","The first print run was only 500 hardbacks."),
-  q("Places","How tall is each face on Mount Rushmore, in feet?",10,200,1,"ft",60,18,"Tall giraffe, 18 ft","Each nose is about 20 feet long."),
-  q("Sports","How far apart are the bases in Major League Baseball, in feet?",20,250,1,"ft",90,60,"Pitcher to home plate, about 60 ft","It's been 90 feet since the 1850s."),
-  q("Games","How much cash does each player start with in classic Monopoly?",200,5000,10,"$",1500,400,"Price of Boardwalk, $400","You get another $200 each time you pass Go."),
-  q("Space","Roughly how fast does the International Space Station travel, in mph?",1000,50000,100,"mph",17500,1350,"Concorde, about 1,350 mph","It laps the Earth about 16 times a day.")
+  q("Year","What year was the first Harry Potter book published?",1980,2015,1,"year",1997,1993,"Jurassic Park in theaters, 1993","The first print run was only 500 hardbacks.", pic("img/d13-1.jpg","Keith Ruffles, CC BY 3.0","https://commons.wikimedia.org/wiki/File:Platform_9_3-4,_King%27s_Cross_-_panoramio.jpg")),
+  q("Places","How tall is each face on Mount Rushmore, in feet?",10,200,1,"ft",60,18,"Tall giraffe, 18 ft","Each nose is about 20 feet long.", pic("img/d13-2.jpg","Dean Franklin, Public domain","https://commons.wikimedia.org/wiki/File:Dean_Franklin_-_06.04.03_Mount_Rushmore_Monument_(by-sa).jpg")),
+  q("Sports","How far apart are the bases in Major League Baseball, in feet?",20,250,1,"ft",90,60,"Pitcher to home plate, about 60 ft","It's been 90 feet since the 1850s.", pic("img/d13-3.jpg","Quintin Soloviev, CC BY 4.0","https://commons.wikimedia.org/wiki/File:The_Diamond_ballpark_in_Richmond,_Virginia.jpg")),
+  q("Games","How much cash does each player start with in classic Monopoly?",200,5000,10,"$",1500,400,"Price of Boardwalk, $400","You get another $200 each time you pass Go.", pic("img/d13-4.jpg","Horst Frank, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:German_Monopoly_board_in_the_middle_of_a_game.jpg")),
+  q("Space","Roughly how fast does the International Space Station travel, in mph?",1000,50000,100,"mph",17500,1350,"Concorde, about 1,350 mph","It laps the Earth about 16 times a day.", pic("img/d13-5.jpg","NASA, Public domain","https://commons.wikimedia.org/wiki/File:STS-134_International_Space_Station_after_undocking.jpg"))
  ],[ // 14
-  q("Year","What year was the Rubik's Cube invented?",1930,2000,1,"year",1974,1959,"Barbie debuts, 1959","Ernő Rubik took about a month to solve his own puzzle."),
-  q("Places","How tall are the letters in the Hollywood Sign, in feet?",5,150,1,"ft",45,10,"Basketball hoop, 10 ft","The first sign, from 1923, said HOLLYWOODLAND."),
-  q("Sports","What's the maximum break in a normal frame of snooker?",50,400,1,"points",147,300,"Perfect game of bowling, 300","15 reds, 15 blacks, then all the colors."),
-  q("Price tag","What did Leonardo's Salvator Mundi sell for in 2017, in millions of dollars?",10,1000,1,"$M",450,83,"Van Gogh's Dr. Gachet in 1990, about $83M","It's the most expensive painting ever sold at auction."),
-  q("Space","How many Earth days does Mercury take to go around the Sun?",10,400,1,"days",88,225,"Venus, 225 days","It's the shortest year of any planet in the solar system.")
+  q("Year","What year was the Rubik's Cube invented?",1930,2000,1,"year",1974,1959,"Barbie debuts, 1959","Ernő Rubik took about a month to solve his own puzzle.", pic("img/d14-1.jpg","fdecomite, CC BY 2.0","https://commons.wikimedia.org/wiki/File:ErnoRubik_01.jpg")),
+  q("Places","How tall are the letters in the Hollywood Sign, in feet?",5,150,1,"ft",45,10,"Basketball hoop, 10 ft","The first sign, from 1923, said HOLLYWOODLAND.", pic("img/d14-2.jpg","Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Hollywood_Sign_(Zuschnitt).jpg")),
+  q("Sports","What's the maximum break in a normal frame of snooker?",50,400,1,"points",147,300,"Perfect game of bowling, 300","15 reds, 15 blacks, then all the colors.", pic("img/d14-3.jpg","DerHexer, Wikimedia Commons, CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:German_Masters_Snooker_Final_(DerHexer)_2012-02-05_28.jpg")),
+  q("Price tag","What did Leonardo's Salvator Mundi sell for in 2017, in millions of dollars?",10,1000,1,"$M",450,83,"Van Gogh's Dr. Gachet in 1990, about $83M","It's the most expensive painting ever sold at auction.", pic("img/d14-4.jpg","Leonardeschi / Attributed to Leonardo da Vinci, Public domain","https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_or_Boltraffio_(attrib)_Salvator_Mundi_circa_1500.jpg")),
+  q("Space","How many Earth days does Mercury take to go around the Sun?",10,400,1,"days",88,225,"Venus, 225 days","It's the shortest year of any planet in the solar system.", pic("img/d14-5.jpg","NASA/Johns Hopkins University Applied Physics…, Public domain","https://commons.wikimedia.org/wiki/File:Mercury_in_color_-_Prockter07_centered.jpg"))
  ]
 ];

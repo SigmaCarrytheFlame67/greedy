@@ -192,8 +192,37 @@ const judge=(q,lo,hi,a,b)=>{const span=q.max-q.min,w=(hi-lo)/span,p=worth(w),m=N
   if(q.answer>=Math.max(a,lo-m)&&q.answer<=Math.min(b,hi+m))return{o:'net',p:Math.round(p*.35),w};
   return{o:'bust',p:0,w}};
 // ---------- sound ----------
-let ac;const beep=(hz,at=0,len=.12,type='triangle',vol=.1)=>{if(db.mute)return;try{ac??=new (window.AudioContext||window.webkitAudioContext);if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch{}};
-const tune={hit:()=>[523,659,784,1047].forEach((h,i)=>beep(h,i*.08,.3)),net:()=>{beep(300,.1,.2);beep(440,.25,.3)},bust:()=>[330,262,196,131].forEach((h,i)=>beep(h,i*.11,.22,'sawtooth',.05))};
+// all sounds are made in code: no audio files
+let ac,out,nb;
+const audio=()=>{if(db.mute)return null;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext);out=ac.createDynamicsCompressor();const m=ac.createGain();m.gain.value=.9;out.connect(m).connect(ac.destination);
+  nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state==='suspended')ac.resume();return ac}catch{return null}};
+// a note, optionally gliding to f2, optionally with vibrato
+const tone=(f,at=0,len=.12,type='triangle',vol=.1,f2,vib)=>{const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);
+  if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=6;lg.gain.value=vib;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+len)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.03)};
+// a burst of filtered noise (drums, cymbals, whooshes, claps)
+const hiss=(at=0,len=.1,vol=.1,f=2000,type='bandpass',q=1,f2)=>{const a=audio();if(!a)return;const t=a.currentTime+at,n=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();n.buffer=nb;n.loop=true;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+len);fl.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);n.connect(fl).connect(g).connect(out);n.start(t,Math.random()*.9);n.stop(t+len+.03)};
+const beep=tone;
+const sfx={
+  click:()=>tone(1500,0,.025,'square',.025),
+  next:()=>hiss(0,.28,.07,400,'bandpass',1.2,3200),
+  drag:w=>tone(260+(1-w)*480,0,.03,'sine',.045),
+  tick:s=>{tone(1100+(5-s)*70,0,.05,'square',.035);hiss(0,.03,.05,6000,'highpass')},
+  buzz:()=>{tone(110,0,.5,'sawtooth',.06);tone(117,0,.5,'sawtooth',.06)},
+  lock:()=>{tone(190,0,.14,'sine',.3,70);hiss(0,.04,.1,2500)},
+  roll:len=>{for(let t=0;t<len;t+=.042)hiss(t,.05,.035+.08*t/len,1700+t*300,'bandpass',.9)},
+  hit:()=>{hiss(0,1.1,.1,8000,'highpass',.4);[523,659,784].forEach((h,i)=>{tone(h,i*.09,.3,'triangle',.09);tone(h*2,i*.09,.18,'sine',.025)});tone(1047,.27,.7,'triangle',.1);tone(1319,.27,.7,'sine',.04)},
+  net:()=>{tone(150,0,.55,'sine',.25,460);tone(460,.14,.4,'triangle',.07,190);hiss(0,.12,.06,500,'lowpass')},
+  bust:()=>{tone(1500,0,.85,'sine',.08,170,12);hiss(.82,.4,.45,180,'lowpass',.8);tone(95,.82,.4,'sine',.35,40)},
+  cut:()=>{hiss(0,.045,.25,5200,'highpass');hiss(.1,.045,.25,6200,'highpass');tone(320,.1,.16,'sawtooth',.03,110)},
+  copy:()=>tone(650,0,.09,'sine',.09,1300),
+  // end of the day: applause for a good score, a sad trombone for a zero
+  end:sc=>{if(sc>=3300){[523,659,784,1047].forEach((h,i)=>tone(h,i*.12,.4,'triangle',.08));for(let i=0;i<70;i++){const t=.3+Math.random()*1.8;hiss(t,.035,.12*(1-(t-.3)/2.2),1200+Math.random()*1500,'bandpass',1.5)}}
+    else if(sc>0)[392,494,587,784].forEach((h,i)=>tone(h,i*.1,i<3?.18:.5,'triangle',.08));
+    else[294,277,262].forEach((h,i)=>tone(h,i*.45,.42,'sawtooth',.05)),tone(247,1.35,1.1,'sawtooth',.05,0,6)}
+};
 // ---------- game ----------
 let g=null,phase='start',raf=0,lastSec=0,lastTick=0,run=0;
 const Q=()=>setFor(g.day)[g.r.length];
@@ -205,7 +234,7 @@ const show=id=>{for(const s of['start','play','end'])$(s).hidden=s!==id;document
 const place=(e,p)=>{const R=$('rail').clientWidth,S=$('stage').clientWidth,w=e.offsetWidth,pad=(S-R)/2-10;e.style.left=Math.min(R+pad-w,Math.max(-pad,R*p/100-w/2))+'px'};
 const sum=()=>g.r.reduce((a,x)=>a+x.p,0);
 
-function open(day){g={day,old:day>0&&day<today(),r:[],cut:-1};round()}
+function open(day){g={day,old:day>0&&day<today(),r:[],cut:-1};round();sfx.next()}
 function round(resume){
   const q=Q(),s=q.max-q.min;run++;
   if(!resume){g.a=q.min;g.b=q.max;g.lo=snap(q.min+s*.25,q);g.hi=snap(q.min+s*.75,q);g.t=Date.now()}
@@ -230,16 +259,16 @@ function pips(){$('pips').innerHTML=[0,1,2,3,4].map(i=>`<i class="${g.r[i]?g.r[i
 function tick(){
   if(phase!=='play')return;const left=Math.max(0,SECS-(Date.now()-g.t)/1000),s=Math.ceil(left);
   $('drain').firstElementChild.style.transform=`scaleX(${left/SECS})`;
-  if(s!==lastSec){lastSec=s;$('clock').textContent=s;$('clock').classList.toggle('low',s<=5);if(s<=5&&s)beep(500+(5-s)*80,0,.08)}
-  if(!left)return lock(true);raf=requestAnimationFrame(tick)}
+  if(s!==lastSec){lastSec=s;$('clock').textContent=s;$('clock').classList.toggle('low',s<=5);if(s<=5&&s)sfx.tick(s)}
+  if(!left){sfx.buzz();return lock(true)}raf=requestAnimationFrame(tick)}
 function lock(late){
   if(phase!=='play')return;phase='walk';drag=null;cancelAnimationFrame(raf);
   const q=Q(),j=judge(q,g.lo,g.hi,g.a,g.b),me=run,p=pct(q.answer,q),lo=g.lo,hi=g.hi;
-  g.r.push({...j,c:q.cat});keep0();beep(420,0,.09);
+  g.r.push({...j,c:q.cat});keep0();sfx.lock();if(!calm)sfx.roll(1.2);
   $('act').disabled=true;$('act').textContent='Walking…';$('half').hidden=true;
   $('who').className='walk';void $('who').offsetWidth;$('who').style.left=p+'%';
   setTimeout(()=>{if(me!==run)return;phase='done';
-    $('who').className=j.o;$('band').className=j.o;$('ans').textContent=f(q.answer,q);$('ans').hidden=false;place($('ans'),p);tune[j.o]();
+    $('who').className=j.o;$('band').className=j.o;$('ans').textContent=f(q.answer,q);$('ans').hidden=false;place($('ans'),p);sfx[j.o]();
     const miss=q.answer<lo?lo-q.answer:q.answer-hi,by=q.unit==='year'?miss+(miss===1?' year':' years'):f(miss,q);
     $('rh').textContent=j.o==='hit'?(j.w<=.02?'Dead on! ':'Made it! ')+'+'+j.p:j.o==='net'?'The net got you. +'+j.p:'Down you go. 0';
     $('rp').textContent=(late?'Time ran out, so your guess locked. ':'')+(j.o==='hit'?'':'You missed by '+by+'. ')+q.fact;
@@ -264,7 +293,7 @@ function text(){const sq={hit:'🟩',net:'🟧',bust:'🟥'},url=/^https?:/.test
 async function share(){const t=text();let ok=false;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}
-  $('share').textContent=ok?'Copied. Paste it anywhere':'Copying is blocked here';setTimeout(()=>$('share').textContent='Share result',2200)}
+  if(ok)sfx.copy();$('share').textContent=ok?'Copied. Paste it anywhere':'Copying is blocked here';setTimeout(()=>$('share').textContent='Share result',2200)}
 // ads: nothing loads until the IDs are in settings.js. Never during a question.
 // main ad: results screen only. side ad: wide desktop screens only, home and results screens, hidden during questions.
 let adsJs=false;const adsLib=()=>{if(adsJs)return;adsJs=true;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE_CLIENT);s.onerror=()=>{$('ad').hidden=$('side').hidden=true};document.head.append(s)};
@@ -284,7 +313,7 @@ function begin(){const n=today();
 // ---------- dragging ----------
 let drag=null;const at=e=>{const r=$('rail').getBoundingClientRect(),q=Q();return q.min+(e.clientX-r.left)/r.width*(q.max-q.min)};
 const move=(k,v)=>{const q=Q(),o=g.lo+'|'+g.hi;v=snap(v,q);if(k==='lo')g.lo=Math.max(snap(g.a,q),Math.min(v,g.hi));else g.hi=Math.min(snap(g.b,q),Math.max(v,g.lo));moved(o)};
-const moved=o=>{if(o===g.lo+'|'+g.hi)return;draw();const n=performance.now();if(n-lastTick>45){lastTick=n;beep(260+(1-(g.hi-g.lo)/(Q().max-Q().min))*480,0,.03,'sine',.05)}};
+const moved=o=>{if(o===g.lo+'|'+g.hi)return;draw();const n=performance.now();if(n-lastTick>45){lastTick=n;sfx.drag((g.hi-g.lo)/(Q().max-Q().min))}};
 $('rail').addEventListener('pointerdown',e=>{if(phase!=='play')return;const v=at(e),id=e.target.id;
   const k=id==='lo'||id==='hi'?id:id==='band'?'band':Math.abs(v-g.lo)<=Math.abs(v-g.hi)?'lo':'hi';
   e.preventDefault();if(id==='lo'||id==='hi')$(id).focus({preventScroll:true});drag={k,v,lo:g.lo,hi:g.hi,off:id===k&&k!=='band'?v-g[k]:0};try{$('rail').setPointerCapture(e.pointerId)}catch{}if(!drag.off&&k!=='band')move(k,v)});
@@ -295,11 +324,12 @@ for(const t of['pointerup','pointercancel'])$('rail').addEventListener(t,()=>{if
 for(const k of['lo','hi'])$(k).addEventListener('keydown',e=>{if(phase!=='play')return;const q=Q(),d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(!d)return;e.preventDefault();const big=e.shiftKey?10:1;move(k,g[k]+d*big*Math.max(q.step,Math.round((q.max-q.min)/200/q.step)*q.step*(e.altKey?0:1)))});
 // ---------- buttons ----------
 $('begin').onclick=begin;$('prac').onclick=$('again').onclick=()=>open(0);$('home').onclick=start;$('share').onclick=share;
-$('act').onclick=()=>{if(phase==='play')lock(false);else if(phase==='done')g.r.length<5?round():end()};
+$('act').onclick=()=>{if(phase==='play')lock(false);else if(phase==='done'){if(g.r.length<5){round();sfx.next()}else{end();sfx.end(sum())}}};
 $('half').onclick=()=>{if(phase!=='play'||g.cut>=0)return;const q=Q(),m=(q.min+q.max)/2;g.cut=g.r.length;if(q.answer<=m)g.b=m;else g.a=m;
   const lim=v=>Math.min(Math.floor((g.b-q.min)/q.step)*q.step+q.min,Math.max(Math.ceil((g.a-q.min)/q.step)*q.step+q.min,v));g.a=lim(g.a);g.b=lim(g.b);g.lo=lim(g.lo);g.hi=lim(g.hi);
-  if(g.hi===g.lo){g.lo=g.a;g.hi=g.b}beep(900,0,.06,'sawtooth',.05);beep(300,.06,.1,'sawtooth',.05);draw();keep()};
-const mute=()=>{$('mute').textContent=db.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',db.mute)};$('mute').onclick=()=>{db.mute=!db.mute;save();mute()};mute();
+  if(g.hi===g.lo){g.lo=g.a;g.hi=g.b}sfx.cut();draw();keep()};
+const mute=()=>{$('mute').textContent=db.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',db.mute)};$('mute').onclick=()=>{db.mute=!db.mute;save();mute();sfx.click()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!['act','half','mute','share'].includes(b.id))sfx.click()});mute();
 const foot=()=>document.querySelector('footer').hidden=!!db.nofoot;$('xfoot').onclick=()=>{db.nofoot=true;save();foot()};foot();
 $('help').onclick=()=>$('dh').showModal();for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
 $('past').onclick=$('past2').onclick=()=>{const n=today(),a=[];for(let i=n-1;i>0&&i>n-1-DAYS.length;i--)a.push(i);$('days').innerHTML=a.length?a.map(i=>`<button data-d="${i}"><span>#${i}</span><span>${db.days[i]?db.days[i].s.toLocaleString('en-US')+' pts':'Not played'}</span></button>`).join(''):'<p>Nothing here yet. Each day\'s questions move here after midnight.</p>';$('dp').showModal()};

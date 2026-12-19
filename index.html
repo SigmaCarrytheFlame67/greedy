@@ -132,7 +132,10 @@ header .s{border:0;padding:0 10px;font-size:15px;font-weight:700;min-height:44px
 .sq{display:flex;gap:4px}.sq i{flex:1;max-width:44px;height:20px;border-radius:4px;border:2px solid var(--ink)}
 .sq .hit{background:var(--good)}.sq .net{background:var(--save)}.sq .bust{background:var(--red)}
 #stats{display:flex;flex-wrap:wrap;gap:6px 26px;margin:24px 0 6px}#stats b{font:400 24px/1.2 "Bowlby One","Arial Black",sans-serif;margin-right:6px}
-#ad{margin-top:56px;min-height:280px}#ad small{display:block;font-size:14px;margin-bottom:6px}
+#ad{margin-top:56px;min-height:280px}#ad small,#side small{display:block;font-size:14px;margin-bottom:6px}
+#side{display:none}
+@media(min-width:1280px){main{position:relative}#side{display:block;position:absolute;top:324px;right:24px;width:160px}body:has(#side:not([hidden])) main{min-height:960px}body[data-screen=play] #side{visibility:hidden}}
+#ad:has(ins[data-ad-status=unfilled]),#side:has(ins[data-ad-status=unfilled]){display:none!important}
 #next{font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 <section id="end" class="in" hidden>
@@ -143,22 +146,24 @@ header .s{border:0;padding:0 10px;font-size:15px;font-weight:700;min-height:44px
 <div class="row"><button id="again">Practice set</button><button id="past2">Past days</button></div>
 <aside id="ad" aria-label="Advertisement" hidden><small>Advertisement</small></aside>
 </section>
+<aside id="side" aria-label="Advertisement" hidden><small>Advertisement</small></aside>
 </main>
 
 <style>
-footer{background:var(--ink);color:var(--bg);font-size:15px}footer .in{padding-block:20px}footer a{color:inherit;display:inline-block;padding:10px 4px}
+footer{background:var(--ink);color:var(--bg);font-size:15px}footer .in{padding-block:20px;position:relative;padding-right:60px}
+#xfoot{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;min-height:44px;width:44px;padding:0;font-size:26px;line-height:1;color:inherit}footer a{color:inherit;display:inline-block;padding:10px 4px}
 dialog{width:min(520px,calc(100% - 32px));max-height:86vh;overflow:auto;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:22px}
 dialog::backdrop{background:rgb(42 18 51/.65)}dialog h2{font-size:26px;margin-bottom:12px}dialog ul{padding-left:20px;margin:0 0 18px;display:grid;gap:8px}
 #days{display:grid;gap:8px;margin-bottom:18px}#days button{display:flex;justify-content:space-between;align-items:center}
 </style>
-<footer><div class="in">A new five every day at midnight, your time. Your scores stay in this browser. <a href="privacy.html">Privacy</a></div></footer>
+<footer><div class="in">A new five every day at midnight, your time. Your scores stay in this browser. <a href="how-to-play.html">How to play</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a><button id="xfoot" aria-label="Close this bar">×</button></div></footer>
 
 <dialog id="dh" aria-labelledby="dht"><h2 id="dht">How to play</h2><ul>
 <li>Drag the two handles so the answer sits between them. Drag the red bar to move both. Arrow keys work too.</li>
 <li>A tight guess is worth up to 1,000. A guess covering half the wire is worth 250.</li>
 <li>Miss by a little and the net catches you for 35% of the points. Miss by more and you get nothing.</li>
 <li>You have 20 seconds. When time runs out, your guess locks where it is.</li>
-<li>Once per game you can cut away the half of the wire that doesn't have the answer.</li></ul><button class="go" data-x>Got it</button></dialog>
+<li>Once per game you can cut away the half of the wire that doesn't have the answer.</li></ul><p style="margin-bottom:16px"><a href="how-to-play.html" style="color:inherit">Full rules, scoring table and tips</a></p><button class="go" data-x>Got it</button></dialog>
 <dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Past days</h2><div id="days"></div><button class="go" data-x>Close</button></dialog>
 
 <script src="settings.js"></script>
@@ -192,7 +197,7 @@ const Q=()=>setFor(g.day)[g.r.length];
 const pct=(v,q)=>(v-q.min)/(q.max-q.min)*100;
 const snap=(v,q)=>Math.min(q.max,Math.max(q.min,q.min+Math.round((v-q.min)/q.step)*q.step));
 const keep=()=>{if(g.day&&!g.old){db.live=g;save()}};
-const show=id=>{for(const s of['start','play','end'])$(s).hidden=s!==id};
+const show=id=>{for(const s of['start','play','end'])$(s).hidden=s!==id;document.body.dataset.screen=id;if(id!=='play')side()};
 // keep a label inside the stage
 const place=(e,p)=>{const R=$('rail').clientWidth,S=$('stage').clientWidth,w=e.offsetWidth,pad=(S-R)/2-10;e.style.left=Math.min(R+pad-w,Math.max(-pad,R*p/100-w/2))+'px'};
 const sum=()=>g.r.reduce((a,x)=>a+x.p,0);
@@ -255,11 +260,15 @@ async function share(){const t=text();let ok=false;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}
   $('share').textContent=ok?'Copied. Paste it anywhere':'Copying is blocked here';setTimeout(()=>$('share').textContent='Share result',2200)}
-// one ad, results screen only, and only once both IDs are in settings.js
-let adDone=false;function ad(){if(adDone||!ADSENSE_CLIENT||!ADSENSE_SLOT)return;adDone=true;$('ad').hidden=false;
-  const i=document.createElement('ins');i.className='adsbygoogle';i.style.display='block';Object.assign(i.dataset,{adClient:ADSENSE_CLIENT,adSlot:ADSENSE_SLOT,adFormat:'auto',fullWidthResponsive:'true'});$('ad').append(i);
-  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE_CLIENT);s.onerror=()=>$('ad').hidden=true;document.head.append(s);
-  (window.adsbygoogle=window.adsbygoogle||[]).push({})}
+// ads: nothing loads until the IDs are in settings.js. Never during a question.
+// main ad: results screen only. side ad: wide desktop screens only, home and results screens, hidden during questions.
+let adsJs=false;const adsLib=()=>{if(adsJs)return;adsJs=true;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE_CLIENT);s.onerror=()=>{$('ad').hidden=$('side').hidden=true};document.head.append(s)};
+const slot=(box,id,big)=>{box.hidden=false;const i=document.createElement('ins');i.className='adsbygoogle';Object.assign(i.style,big?{display:'block'}:{display:'inline-block',width:'160px',height:'600px'});
+  Object.assign(i.dataset,big?{adClient:ADSENSE_CLIENT,adSlot:id,adFormat:'auto',fullWidthResponsive:'true'}:{adClient:ADSENSE_CLIENT,adSlot:id});box.append(i);adsLib();(window.adsbygoogle=window.adsbygoogle||[]).push({})};
+let adDone=false;function ad(){if(adDone||!ADSENSE_CLIENT||!ADSENSE_SLOT)return;adDone=true;slot($('ad'),ADSENSE_SLOT,true)}
+const SIDE=typeof ADSENSE_SIDE_SLOT==='string'?ADSENSE_SIDE_SLOT:'',wide=matchMedia('(min-width:1280px)');
+let sideDone=false;function side(){if(sideDone||!ADSENSE_CLIENT||!SIDE||!wide.matches||phase==='play')return;sideDone=true;slot($('side'),SIDE,false)}
+wide.addEventListener('change',side);
 // what the scene shows when nobody is playing
 function home3(){const q=PRACTICE[0],put=(i,p)=>$(i).style.left=p+'%';$('who').className='';$('who').style.left='50%';put('lo',40);put('hi',60);put('band',40);$('band').style.width='20%';$('band').className='';put('net',35);$('net').style.width='30%';$('cut').hidden=$('ans').hidden=true;for(const i of['hint','mn','mx'])$(i).textContent='';$('tick').style.left='-200vw'}
 function start(){phase='start';run++;cancelAnimationFrame(raf);show('start');home3();const n=today(),d=db.days[n]&&!db.days[n].old;$('begin').textContent=d?"See today's score":db.live?.day===n?"Finish today's five":"Play today's five"}
@@ -286,6 +295,7 @@ $('half').onclick=()=>{if(phase!=='play'||g.cut>=0)return;const q=Q(),m=(q.min+q
   const lim=v=>Math.min(Math.floor((g.b-q.min)/q.step)*q.step+q.min,Math.max(Math.ceil((g.a-q.min)/q.step)*q.step+q.min,v));g.a=lim(g.a);g.b=lim(g.b);g.lo=lim(g.lo);g.hi=lim(g.hi);
   if(g.hi===g.lo){g.lo=g.a;g.hi=g.b}beep(900,0,.06,'sawtooth',.05);beep(300,.06,.1,'sawtooth',.05);draw();keep()};
 const mute=()=>{$('mute').textContent=db.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',db.mute)};$('mute').onclick=()=>{db.mute=!db.mute;save();mute()};mute();
+const foot=()=>document.querySelector('footer').hidden=!!db.nofoot;$('xfoot').onclick=()=>{db.nofoot=true;save();foot()};foot();
 $('help').onclick=()=>$('dh').showModal();for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
 $('past').onclick=$('past2').onclick=()=>{const n=today(),a=[];for(let i=n-1;i>0&&i>n-1-DAYS.length;i--)a.push(i);$('days').innerHTML=a.length?a.map(i=>`<button data-d="${i}"><span>#${i}</span><span>${db.days[i]?db.days[i].s.toLocaleString('en-US')+' pts':'Not played'}</span></button>`).join(''):'<p>Nothing here yet. Each day\'s questions move here after midnight.</p>';$('dp').showModal()};
 $('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dp').close();const n=+b.dataset.d;if(db.days[n]){g={day:n,old:true,r:db.days[n].r,cut:-1};end()}else open(n)};

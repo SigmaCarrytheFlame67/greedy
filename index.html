@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greedy daily game</title>
+<meta name="claude:search" content="A free daily guessing game. Five questions a day have a number for an answer; the player sets a low and high guess on a high wire and scores more for a narrower range. Yellow and plum circus look, with a wire walker who crosses to the answer. A daily estimation or trivia game in the style of Wordle.">
+<meta name="description" content="Five questions a day. Squeeze your guess as tight as you dare, then see if the walker makes it.">
+<meta property="og:title" content="Greedy: how tight can you guess?">
+<meta property="og:description" content="Five questions a day. Squeeze your guess as tight as you dare.">
+<meta property="og:type" content="website">
+<!-- After you have your web address, replace YOUR-SITE below so links show a picture -->
+<meta property="og:image" content="https://YOUR-SITE/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffcb2e'/%3E%3Cpath d='M2 23h28' stroke='%232a1233' stroke-width='2'/%3E%3Cpath d='M10 19h12v8H10z' fill='%23d3263a'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%232a1233'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Bowlby One";src:url(title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(text.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#2a1233);--ink:light-dark(#2a1233,#fff1c9);--card:light-dark(#fff,#3d1f4a);--soft:light-dark(#5b3a5f,#dcc3df);--red:light-dark(#d3263a,#ff6b70);--on:light-dark(#fff,#2a1233);--far:light-dark(#f7b51c,#3b1c47);--near:light-dark(#ee9a12,#4d2759);--good:light-dark(#0b7a5b,#5fe0b4);--save:light-dark(#a34700,#ffb35c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,.num{font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}button{font:800 17px/1 Figtree,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:none;padding:0 20px;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);color:var(--on);border-color:var(--red);font-size:19px;min-height:58px;width:100%}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.in{width:min(720px,100%);margin-inline:auto;padding-inline:18px}
+main{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .in{display:flex;align-items:center;gap:8px;padding-block:12px}
+#home{border:0;padding:0;font:400 22px/1 "Bowlby One","Arial Black",sans-serif;margin-right:auto}
+header .s{border:0;padding:0 10px;font-size:15px;font-weight:700;min-height:44px}
+</style>
+<header><div class="in"><button id="home">Greedy</button><button class="s" id="help">How to play</button><button class="s" id="mute" aria-pressed="false">Sound on</button></div></header>
+
+<main>
+<style>
+#stage{position:relative;height:300px;overflow:hidden;border-bottom:4px solid var(--ink)}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#rail{position:absolute;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 92px));top:0;bottom:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#rail>*{position:absolute}
+#wire{left:-60vw;right:-60vw;top:148px;height:4px;background:var(--ink)}
+#band{top:140px;height:20px;background:var(--red);border:3px solid var(--ink);min-width:6px;cursor:grab}
+#band.hit{background:var(--good)}#band.net{background:var(--save)}
+.h{top:124px;width:46px;height:52px;padding:0;border:0;background:none;min-height:0;cursor:ew-resize;touch-action:none}
+.h::before{content:"";position:absolute;top:6px;bottom:6px;width:24px;background:var(--card);border:3px solid var(--ink);border-radius:7px}
+.h::after{content:"";position:absolute;top:19px;width:8px;height:14px;border-inline:2px solid var(--ink)}
+#lo{transform:translateX(-100%)}#lo::before{right:0}#lo::after{right:8px}
+#hi::before{left:0}#hi::after{left:8px}
+#net{top:178px;height:42px;transition:none}
+#net svg{width:100%;height:100%;overflow:visible;display:block}
+#cut{top:60px;bottom:60px;background:repeating-linear-gradient(-45deg,var(--ink) 0 3px,transparent 3px 11px);opacity:.5}
+#tick{top:152px;width:2px;height:88px;background:var(--ink);opacity:.55}
+.lab{font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}
+#hint{top:241px}#mn{top:268px;left:-30px}#mx{top:268px;right:-30px}
+#who{top:56px;width:120px;height:94px;margin-left:-60px;left:14px}
+#who svg{width:100%;height:100%;overflow:visible}
+#who.walk{transition:left 1.25s cubic-bezier(.3,.1,.25,1)}#who.walk svg{animation:wob .32s 4 alternate ease-in-out;transform-origin:50% 100%}
+#who.net{transition:top .45s cubic-bezier(.5,0,.8,1);top:118px}
+#who.bust{transition:top .7s cubic-bezier(.5,0,.9,.6),transform .7s;top:330px;transform:rotate(150deg)}
+#who.hit svg{animation:hop .34s 3 alternate ease-out}
+@keyframes wob{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes hop{to{transform:translateY(-16px)}}
+#ans{top:14px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:9px;font-size:18px}
+#demo #x{}
+@media(max-width:480px){#stage{height:290px}}
+</style>
+<section id="stage" aria-label="The wire">
+<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="var(--far)"><path d="M600 300L520 -40L130 -40Z" opacity=".45"/><path d="M600 300L680 -40L1070 -40Z" opacity=".45"/><path d="M40 300v-95q90-18 130-78q40 60 130 78v95zM880 300v-110q95-20 140-92q45 72 140 92v110z"/></g>
+<g fill="var(--near)"><path d="M400 300v-62q110-14 190-74q80 60 190 74v62z"/><path d="M170 127v-30l30 9l-30 9M1020 98v-32l32 10l-32 10"/><path d="M-20 300q80-46 190-22t210-8t230 12t260-14t210 8t160-16v40z"/></g>
+<path d="M590 164v-26l26 8l-26 8M480 300q8-40 2-72M540 300q14-50 8-100M590 300v-130M640 300q-14-50-8-100M700 300q-8-40-2-72" stroke="var(--far)" stroke-width="5" fill="none"/>
+</svg>
+<div id="rail">
+<div id="cut" hidden></div><div id="tick"></div>
+<div id="net"><svg viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="var(--ink)" vector-effect="non-scaling-stroke"><path d="M0 2Q50 42 100 2" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M0 2Q50 22 100 2M12 2L26 17M30 8L44 22M52 9L64 20M70 8L80 14M88 3L74 17M70 8L56 22M50 11L36 20M30 8L20 14" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g></svg></div>
+<div id="wire"></div><div id="band"></div>
+<button class="h" id="lo" role="slider" aria-label="Lowest guess"></button><button class="h" id="hi" role="slider" aria-label="Highest guess"></button>
+<div id="who"><svg viewBox="0 0 120 94" aria-hidden="true"><path d="M4 58Q60 40 116 58" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M55 64l-5 28h8M64 64l8 27h8" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 34q12-8 24 0l1 34q-13 6-26 0z" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/><path d="M60 31v39M48 46h25M48 58h25" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M49 37L30 52M71 37l19 15" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="20" r="11" fill="#f2b48a" stroke="var(--ink)" stroke-width="3"/><path d="M50 11h20l-2-11H52z" fill="var(--ink)"/><path d="M45 11h30" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M55 23q-4 5-8 1M65 23q4 5 8 1" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="56" cy="18" r="1.6"/><circle cx="64" cy="18" r="1.6"/></svg></div>
+<div id="ans" class="num" hidden></div>
+<div id="hint" class="lab"></div><div id="mn" class="lab"></div><div id="mx" class="lab"></div>
+</div>
+</section>
+
+<style>
+#start,#play,#end{padding-block:26px 44px}
+#start h1{font-size:clamp(34px,8vw,52px);margin-bottom:14px}
+#start p{max-width:36em;margin-bottom:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row button{flex:1 1 150px}
+</style>
+<section id="start" class="in">
+<h1>How tight can you guess?</h1>
+<p>Every answer is a number. Set a low and a high guess around it. The closer together they are, the more points you get, unless you miss. Five questions, 20 seconds each, new ones every day.</p>
+<button class="go" id="begin">Play today's five</button>
+<div class="row"><button id="prac">Practice first</button><button id="past">Past days</button></div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
+#pips{display:flex;gap:6px;margin-right:auto}#pips i{width:22px;height:8px;border-radius:4px;border:2px solid var(--ink)}
+#pips .now{background:var(--ink)}#pips .hit{background:var(--good)}#pips .net{background:var(--save)}#pips .bust{background:var(--red)}
+#clock{font-size:26px;font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}#clock.low{color:var(--red)}
+#drain{height:6px;margin:8px 0 18px;border-radius:3px;background:var(--near);overflow:hidden}#drain i{display:block;height:100%;background:var(--ink);transform-origin:left}
+#text{font:800 clamp(21px,5vw,27px)/1.22 Figtree,system-ui,sans-serif;min-height:2.44em}
+.read{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:16px 0 18px}
+#range{font-size:clamp(20px,5.6vw,30px)}#pts{font-size:clamp(26px,7vw,38px);text-align:right;font-variant-numeric:tabular-nums}
+.read small{display:block;font:700 14px/1.4 Figtree,system-ui,sans-serif;color:var(--soft)}
+#res{background:var(--card);border-radius:14px;padding:16px 18px;margin:16px 0 18px}
+#res h2{font-size:24px;margin-bottom:6px}
+#half{width:100%;margin-top:10px}
+</style>
+<section id="play" class="in" hidden>
+<div class="top"><div id="pips" role="img"></div><span id="total"></span><span id="clock" class="num" role="timer">20</span></div>
+<div id="drain"><i></i></div>
+<h2 id="text" aria-live="polite"></h2>
+<div class="read" id="read"><div><small id="risk"></small><div id="range" class="num"></div></div><div><div id="pts" class="num"></div><small id="npts"></small></div></div>
+<div id="res" aria-live="polite" hidden><h2 id="rh"></h2><p id="rp"></p></div>
+<button class="go" id="act">Lock it in</button>
+<button id="half">Cut half the wire (one per game)</button>
+</section>
+
+<style>
+#score{font-size:clamp(54px,16vw,92px)}#rank{font-size:20px;font-weight:800;margin:4px 0 20px}
+#list{display:grid;gap:8px;margin-bottom:22px}
+#list div{display:grid;grid-template-columns:5.6em 1fr 3em;align-items:center;gap:10px;font-weight:700}
+#list b{text-align:right;font-variant-numeric:tabular-nums}
+.sq{display:flex;gap:4px}.sq i{flex:1;max-width:44px;height:20px;border-radius:4px;border:2px solid var(--ink)}
+.sq .hit{background:var(--good)}.sq .net{background:var(--save)}.sq .bust{background:var(--red)}
+#stats{display:flex;flex-wrap:wrap;gap:6px 26px;margin:24px 0 6px}#stats b{font:400 24px/1.2 "Bowlby One","Arial Black",sans-serif;margin-right:6px}
+#ad{margin-top:56px;min-height:280px}#ad small{display:block;font-size:14px;margin-bottom:6px}
+#next{font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<section id="end" class="in" hidden>
+<div id="score" class="num"></div><p id="rank"></p>
+<div id="list"></div>
+<button class="go" id="share">Share result</button>
+<div id="stats"></div><p id="next"></p>
+<div class="row"><button id="again">Practice set</button><button id="past2">Past days</button></div>
+<aside id="ad" aria-label="Advertisement" hidden><small>Advertisement</small></aside>
+</section>
+</main>
+
+<style>
+footer{background:var(--ink);color:var(--bg);font-size:15px}footer .in{padding-block:20px}footer a{color:inherit;display:inline-block;padding:10px 4px}
+dialog{width:min(520px,calc(100% - 32px));max-height:86vh;overflow:auto;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:22px}
+dialog::backdrop{background:rgb(42 18 51/.65)}dialog h2{font-size:26px;margin-bottom:12px}dialog ul{padding-left:20px;margin:0 0 18px;display:grid;gap:8px}
+#days{display:grid;gap:8px;margin-bottom:18px}#days button{display:flex;justify-content:space-between;align-items:center}
+</style>
+<footer><div class="in">A new five every day at midnight, your time. Your scores stay in this browser. <a href="privacy.html">Privacy</a></div></footer>
+
+<dialog id="dh" aria-labelledby="dht"><h2 id="dht">How to play</h2><ul>
+<li>Drag the two handles so the answer sits between them. Drag the red bar to move both. Arrow keys work too.</li>
+<li>A tight guess is worth up to 1,000. A guess covering half the wire is worth 250.</li>
+<li>Miss by a little and the net catches you for 35% of the points. Miss by more and you get nothing.</li>
+<li>You have 20 seconds. When time runs out, your guess locks where it is.</li>
+<li>Once per game you can cut away the half of the wire that doesn't have the answer.</li></ul><button class="go" data-x>Got it</button></dialog>
+<dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Past days</h2><div id="days"></div><button class="go" data-x>Close</button></dialog>
+
+<script src="settings.js"></script>
+<script src="questions.js"></script>
+<script>
+{
+const NAME='Greedy', SECS=20, NET=.05, $=i=>document.getElementById(i);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---------- saved scores (this browser only) ----------
+const KEY='greedy-v1';let db={days:{},live:null,mute:false};
+try{db={...db,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+// ---------- which day is it ----------
+const noon=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const today=()=>{const n=new Date;return Math.max(1,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-noon(LAUNCH_DATE))/864e5)+1)};
+const setFor=n=>n?DAYS[(n-1)%DAYS.length]:PRACTICE;
+// ---------- numbers ----------
+const f=(v,q)=>{const s=q.unit==='year'?String(v):Number(v).toLocaleString('en-US');return q.unit==='year'?s:q.unit==='$'?'$'+s:q.unit==='$M'?'$'+s+'M':q.unit==='°C'?s+' °C':s+' '+q.unit};
+const short=(v,q)=>q.unit[0]==='$'||q.unit==='year'?f(v,q):Number(v).toLocaleString('en-US');
+const worth=w=>w<=.01?1000:Math.max(10,Math.round(1000*(1-w)**2));
+const judge=(q,lo,hi,a,b)=>{const span=q.max-q.min,w=(hi-lo)/span,p=worth(w),m=NET*span;
+  if(q.answer>=lo&&q.answer<=hi)return{o:'hit',p,w};
+  if(q.answer>=Math.max(a,lo-m)&&q.answer<=Math.min(b,hi+m))return{o:'net',p:Math.round(p*.35),w};
+  return{o:'bust',p:0,w}};
+// ---------- sound ----------
+let ac;const beep=(hz,at=0,len=.12,type='triangle',vol=.1)=>{if(db.mute)return;try{ac??=new (window.AudioContext||window.webkitAudioContext);if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch{}};
+const tune={hit:()=>[523,659,784,1047].forEach((h,i)=>beep(h,i*.08,.3)),net:()=>{beep(300,.1,.2);beep(440,.25,.3)},bust:()=>[330,262,196,131].forEach((h,i)=>beep(h,i*.11,.22,'sawtooth',.05))};
+// ---------- game ----------
+let g=null,phase='start',raf=0,lastSec=0,lastTick=0,run=0;
+const Q=()=>setFor(g.day)[g.r.length];
+const pct=(v,q)=>(v-q.min)/(q.max-q.min)*100;
+const snap=(v,q)=>Math.min(q.max,Math.max(q.min,q.min+Math.round((v-q.min)/q.step)*q.step));
+const keep=()=>{if(g.day&&!g.old){db.live=g;save()}};
+const show=id=>{for(const s of['start','play','end'])$(s).hidden=s!==id};
+// keep a label inside the stage
+const place=(e,p)=>{const R=$('rail').clientWidth,S=$('stage').clientWidth,w=e.offsetWidth,pad=(S-R)/2-10;e.style.left=Math.min(R+pad-w,Math.max(-pad,R*p/100-w/2))+'px'};
+const sum=()=>g.r.reduce((a,x)=>a+x.p,0);
+
+function open(day){g={day,old:day>0&&day<today(),r:[],cut:-1};round()}
+function round(resume){
+  const q=Q(),s=q.max-q.min;run++;
+  if(!resume){g.a=q.min;g.b=q.max;g.lo=snap(q.min+s*.25,q);g.hi=snap(q.min+s*.75,q);g.t=Date.now()}
+  phase='play';lastSec=SECS+1;show('play');
+  $('who').className='';$('who').style.left='';$('ans').hidden=true;$('res').hidden=true;$('read').hidden=false;$('band').className='';
+  $('text').textContent=q.text;$('act').textContent='Lock it in';$('act').disabled=false;$('half').hidden=false;
+  scale(q);draw();keep();cancelAnimationFrame(raf);tick()}
+function scale(q){$('mn').textContent=short(q.min,q);$('mx').textContent=short(q.max,q);$('hint').textContent=q.hintLabel;const p=pct(q.hint,q);$('tick').style.left=p+'%';place($('hint'),p)}
+function draw(){
+  const q=Q(),a=pct(g.lo,q),b=pct(g.hi,q),A=pct(g.a,q),B=pct(g.b,q),w=(b-a)/100,p=worth(w);
+  $('lo').style.left=a+'%';$('hi').style.left=b+'%';$('band').style.left=a+'%';$('band').style.width=b-a+'%';
+  const n1=Math.max(A,a-5),n2=Math.min(B,b+5);$('net').style.left=n1+'%';$('net').style.width=n2-n1+'%';
+  $('cut').hidden=g.cut!==g.r.length;if(!$('cut').hidden){$('cut').style.left=(A?0:50)+'%';$('cut').style.width='50%'}
+  for(const[i,v]of[['lo',g.lo],['hi',g.hi]]){const e=$(i);e.setAttribute('aria-valuemin',g.a);e.setAttribute('aria-valuemax',g.b);e.setAttribute('aria-valuenow',v);e.setAttribute('aria-valuetext',f(v,q))}
+  $('range').textContent=g.lo===g.hi?f(g.lo,q):short(g.lo,q)+' to '+short(g.hi,q);
+  $('risk').textContent=w>.45?'Playing it safe':w>.25?'Steady':w>.1?'Bold':w>.02?'Sweating':'No room for error';
+  $('pts').textContent=p.toLocaleString('en-US');$('npts').textContent=Math.round(p*.35)+' if the net saves you';
+  $('half').disabled=g.cut>=0;$('half').textContent=g.cut>=0?'Wire already cut this game':'Cut half the wire (one per game)';
+  $('total').textContent=(g.day?'':'Practice, ')+sum().toLocaleString('en-US')+' pts';pips()}
+function pips(){$('pips').innerHTML=[0,1,2,3,4].map(i=>`<i class="${g.r[i]?g.r[i].o:i===g.r.length&&phase==='play'?'now':''}"></i>`).join('');$('pips').setAttribute('aria-label','Question '+Math.min(5,g.r.length+(phase==='play'?1:0))+' of 5')}
+function tick(){
+  if(phase!=='play')return;const left=Math.max(0,SECS-(Date.now()-g.t)/1000),s=Math.ceil(left);
+  $('drain').firstElementChild.style.transform=`scaleX(${left/SECS})`;
+  if(s!==lastSec){lastSec=s;$('clock').textContent=s;$('clock').classList.toggle('low',s<=5);if(s<=5&&s)beep(500+(5-s)*80,0,.08)}
+  if(!left)return lock(true);raf=requestAnimationFrame(tick)}
+function lock(late){
+  if(phase!=='play')return;phase='walk';drag=null;cancelAnimationFrame(raf);
+  const q=Q(),j=judge(q,g.lo,g.hi,g.a,g.b),me=run,p=pct(q.answer,q),lo=g.lo,hi=g.hi;
+  g.r.push({...j,c:q.cat});keep0();beep(420,0,.09);
+  $('act').disabled=true;$('act').textContent='Walking…';$('half').hidden=true;
+  $('who').className='walk';void $('who').offsetWidth;$('who').style.left=p+'%';
+  setTimeout(()=>{if(me!==run)return;phase='done';
+    $('who').className=j.o;$('band').className=j.o;$('ans').textContent=f(q.answer,q);$('ans').hidden=false;place($('ans'),p);tune[j.o]();
+    const miss=q.answer<lo?lo-q.answer:q.answer-hi,by=q.unit==='year'?miss+(miss===1?' year':' years'):f(miss,q);
+    $('rh').textContent=j.o==='hit'?(j.w<=.02?'Dead on! ':'Made it! ')+'+'+j.p:j.o==='net'?'The net got you. +'+j.p:'Down you go. 0';
+    $('rp').textContent=(late?'Time ran out, so your guess locked. ':'')+(j.o==='hit'?'':'You missed by '+by+'. ')+q.fact;
+    $('res').hidden=false;$('read').hidden=true;$('act').disabled=false;$('act').textContent=g.r.length<5?'Next question':'See my score';
+    $('total').textContent=(g.day?'':'Practice, ')+sum().toLocaleString('en-US')+' pts';pips();$('act').focus({preventScroll:true});
+  },calm?150:1300)}
+// after locking, a reload moves on to the next question instead of giving a second try
+function keep0(){if(g.r.length===5)finish();else if(g.day&&!g.old){db.live={...g,wait:true};save()}}
+function finish(){if(g.day&&!db.days[g.day]){db.days[g.day]={s:sum(),r:g.r,old:g.old};}if(!g.old&&g.day)db.live=null;save()}
+const rank=s=>s>=4200?'Walks on air':s>=3300?'Nerves of steel':s>=2300?'Steady feet':s>=1200?'A bit wobbly':s>0?'Best friends with the net':'Straight to the sawdust';
+const tight=x=>x.w<=.05?5:x.w<=.12?4:x.w<=.25?3:x.w<=.45?2:1;
+function end(){
+  phase='end';run++;show('end');const s=sum();$('score').textContent=s.toLocaleString('en-US');
+  $('rank').textContent=rank(s)+'. '+(g.day?NAME+' #'+g.day:'Practice set');
+  $('list').innerHTML=g.r.map((x,i)=>`<div><span>${setFor(g.day)[i].cat}</span><span class="sq" role="img" aria-label="Tightness ${tight(x)} of 5, ${x.o==='hit'?'made it':x.o==='net'?'saved by the net':'missed'}">${[1,2,3,4,5].map(k=>`<i class="${k<=tight(x)?x.o:''}"></i>`).join('')}</span><b>${x.p}</b></div>`).join('');
+  $('share').hidden=!g.day;$('share').textContent='Share result';stats();home3();ad()}
+function stats(){const d=Object.entries(db.days).filter(([,x])=>!x.old).map(([n,x])=>[+n,x.s]),has=new Set(d.map(x=>x[0]));let n=today(),k=0;if(!has.has(n))n--;while(has.has(n)){k++;n--}
+  const best=Math.max(0,...d.map(x=>x[1]));$('stats').innerHTML=d.length?`<span><b>${k}</b>day streak</span><span><b>${d.length}</b>played</span><span><b>${best.toLocaleString('en-US')}</b>best</span>`:'';return k}
+function text(){const sq={hit:'🟩',net:'🟧',bust:'🟥'},url=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?'\n'+location.origin+location.pathname:'';
+  return `${NAME} #${g.day}: ${sum().toLocaleString('en-US')}/5,000\n`+g.r.map(x=>sq[x.o].repeat(tight(x))+'⬜'.repeat(5-tight(x))+' '+x.p).join('\n')+url}
+async function share(){const t=text();let ok=false;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}
+  $('share').textContent=ok?'Copied. Paste it anywhere':'Copying is blocked here';setTimeout(()=>$('share').textContent='Share result',2200)}
+// one ad, results screen only, and only once both IDs are in settings.js
+let adDone=false;function ad(){if(adDone||!ADSENSE_CLIENT||!ADSENSE_SLOT)return;adDone=true;$('ad').hidden=false;
+  const i=document.createElement('ins');i.className='adsbygoogle';i.style.display='block';Object.assign(i.dataset,{adClient:ADSENSE_CLIENT,adSlot:ADSENSE_SLOT,adFormat:'auto',fullWidthResponsive:'true'});$('ad').append(i);
+  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE_CLIENT);s.onerror=()=>$('ad').hidden=true;document.head.append(s);
+  (window.adsbygoogle=window.adsbygoogle||[]).push({})}
+// what the scene shows when nobody is playing
+function home3(){const q=PRACTICE[0],put=(i,p)=>$(i).style.left=p+'%';$('who').className='';$('who').style.left='50%';put('lo',40);put('hi',60);put('band',40);$('band').style.width='20%';$('band').className='';put('net',35);$('net').style.width='30%';$('cut').hidden=$('ans').hidden=true;for(const i of['hint','mn','mx'])$(i).textContent='';$('tick').style.left='-200vw'}
+function start(){phase='start';run++;cancelAnimationFrame(raf);show('start');home3();const n=today(),d=db.days[n]&&!db.days[n].old;$('begin').textContent=d?"See today's score":db.live?.day===n?"Finish today's five":"Play today's five"}
+function begin(){const n=today();
+  if(db.days[n]){g={day:n,r:db.days[n].r,cut:-1};return end()}
+  if(db.live?.day===n){g=db.live;const w=g.wait;delete g.wait;return round(!w)}
+  open(n)}
+// ---------- dragging ----------
+let drag=null;const at=e=>{const r=$('rail').getBoundingClientRect(),q=Q();return q.min+(e.clientX-r.left)/r.width*(q.max-q.min)};
+const move=(k,v)=>{const q=Q(),o=g.lo+'|'+g.hi;v=snap(v,q);if(k==='lo')g.lo=Math.max(snap(g.a,q),Math.min(v,g.hi));else g.hi=Math.min(snap(g.b,q),Math.max(v,g.lo));moved(o)};
+const moved=o=>{if(o===g.lo+'|'+g.hi)return;draw();const n=performance.now();if(n-lastTick>45){lastTick=n;beep(260+(1-(g.hi-g.lo)/(Q().max-Q().min))*480,0,.03,'sine',.05)}};
+$('rail').addEventListener('pointerdown',e=>{if(phase!=='play')return;const v=at(e),id=e.target.id;
+  const k=id==='lo'||id==='hi'?id:id==='band'?'band':Math.abs(v-g.lo)<=Math.abs(v-g.hi)?'lo':'hi';
+  e.preventDefault();if(id==='lo'||id==='hi')$(id).focus({preventScroll:true});drag={k,v,lo:g.lo,hi:g.hi,off:id===k&&k!=='band'?v-g[k]:0};try{$('rail').setPointerCapture(e.pointerId)}catch{}if(!drag.off&&k!=='band')move(k,v)});
+$('rail').addEventListener('pointermove',e=>{if(!drag||phase!=='play')return;const v=at(e),q=Q();
+  if(drag.k!=='band')return move(drag.k,v-drag.off);
+  const w=drag.hi-drag.lo,o=g.lo+'|'+g.hi,A=snap(g.a,q),B=snap(g.b,q);g.lo=Math.max(A,Math.min(B-w,snap(drag.lo+v-drag.v,q)));g.hi=g.lo+w;moved(o)});
+for(const t of['pointerup','pointercancel'])$('rail').addEventListener(t,()=>{if(drag&&phase==='play')keep();drag=null});
+for(const k of['lo','hi'])$(k).addEventListener('keydown',e=>{if(phase!=='play')return;const q=Q(),d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(!d)return;e.preventDefault();const big=e.shiftKey?10:1;move(k,g[k]+d*big*Math.max(q.step,Math.round((q.max-q.min)/200/q.step)*q.step*(e.altKey?0:1)))});
+// ---------- buttons ----------
+$('begin').onclick=begin;$('prac').onclick=$('again').onclick=()=>open(0);$('home').onclick=start;$('share').onclick=share;
+$('act').onclick=()=>{if(phase==='play')lock(false);else if(phase==='done')g.r.length<5?round():end()};
+$('half').onclick=()=>{if(phase!=='play'||g.cut>=0)return;const q=Q(),m=(q.min+q.max)/2;g.cut=g.r.length;if(q.answer<=m)g.b=m;else g.a=m;
+  const lim=v=>Math.min(Math.floor((g.b-q.min)/q.step)*q.step+q.min,Math.max(Math.ceil((g.a-q.min)/q.step)*q.step+q.min,v));g.a=lim(g.a);g.b=lim(g.b);g.lo=lim(g.lo);g.hi=lim(g.hi);
+  if(g.hi===g.lo){g.lo=g.a;g.hi=g.b}beep(900,0,.06,'sawtooth',.05);beep(300,.06,.1,'sawtooth',.05);draw();keep()};
+const mute=()=>{$('mute').textContent=db.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',db.mute)};$('mute').onclick=()=>{db.mute=!db.mute;save();mute()};mute();
+$('help').onclick=()=>$('dh').showModal();for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
+$('past').onclick=$('past2').onclick=()=>{const n=today(),a=[];for(let i=n-1;i>0&&i>n-1-DAYS.length;i--)a.push(i);$('days').innerHTML=a.length?a.map(i=>`<button data-d="${i}"><span>#${i}</span><span>${db.days[i]?db.days[i].s.toLocaleString('en-US')+' pts':'Not played'}</span></button>`).join(''):'<p>Nothing here yet. Each day\'s questions move here after midnight.</p>';$('dp').showModal()};
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dp').close();const n=+b.dataset.d;if(db.days[n]){g={day:n,old:true,r:db.days[n].r,cut:-1};end()}else open(n)};
+setInterval(()=>{if(phase!=='end')return;const n=new Date,s=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000),z=v=>String(v).padStart(2,'0');$('next').textContent=`Next five in ${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`},500);
+addEventListener('resize',()=>{if(phase==='play')scale(Q())});
+start();
+}
+</script>
+</body>
+</html>
